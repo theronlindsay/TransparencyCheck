@@ -30,10 +30,14 @@ services:
       - ./docker/traefik:/etc/traefik/dynamic:ro
       - certificates:/letsencrypt
     networks: [frontend]
-    mem_limit: ${PROXY_MEMORY_LIMIT:-128m}
+    # 128m was hit once (OOM kill, 2026-10-10) with TLS + compression under load.
+    mem_limit: ${PROXY_MEMORY_LIMIT:-192m}
     logging: *logging
     healthcheck:
-      test: [CMD, traefik, healthcheck, --ping]
+      # `traefik healthcheck --ping` takes ~6 s to start on this host, longer than
+      # the 5 s timeout, so the container showed unhealthy while it served fine.
+      # busybox wget answers in milliseconds.
+      test: [CMD, wget, -q, --spider, -T, '3', 'http://127.0.0.1:8080/ping']
       interval: 30s
       timeout: 5s
       retries: 3
