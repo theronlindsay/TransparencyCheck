@@ -74,3 +74,6 @@ instructions.txt
 !.env.example
 
 /backups/
+
+# Extra Traefik routes for other apps on the same host (not part of this project)
+docker/traefik/local-*.yml
